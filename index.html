@@ -58,14 +58,13 @@
   .fit .no { color: var(--ink-3); }
   .fit .no li { text-decoration: none; }
 
-  .money { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
-  .money .amount { font-size: 72px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .money .amount small { font-size: 18px; color: var(--ink-3); letter-spacing: 0; font-weight: 400; }
-  .money p { color: var(--ink-2); margin-top: 12px; }
-  .money ul { list-style: none; margin: 20px 0 28px; }
-  .money li { padding: 6px 0; }
-  .money li::before { content: "– "; color: var(--ink-3); }
-
+  .plans { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+  .plan { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
+  .plan:first-child { border: 2px solid var(--blue); }
+  .plan .amount { font-size: 48px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; margin: 16px 0 4px; font-variant-numeric: tabular-nums; }
+  .plan .amount small { font-size: 16px; color: var(--ink-3); letter-spacing: 0; font-weight: 400; }
+  .plan ul { list-style: none; margin: 20px 0 28px; }
+  .plan li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--ink-2); }
   .me { display: grid; grid-template-columns: 88px 1fr; gap: 24px; max-width: 44rem; }
   .me .avatar { width: 88px; height: 88px; border-radius: 50%; background: var(--raised); display: grid; place-items: center;
     font: 400 32px/1 "Kalam", cursive; color: var(--ink-2); border: 1px solid var(--line); }
@@ -74,7 +73,7 @@
   .me .sign { font-family: "Kalam", cursive; font-size: 24px; color: var(--blue); margin-top: 12px; }
 
   @media (max-width: 860px) {
-    .hero, .why, .fit, .money { grid-template-columns: 1fr; gap: 32px; }
+    .hero, .why, .fit, .plans { grid-template-columns: 1fr; gap: 32px; }
     .hero { padding: 24px 0 64px; }
     .visual { padding-left: 0; }
     .visual .sheet { width: 100%; margin: -40px 0 0 0; }
@@ -108,7 +107,7 @@
         <a class="btn btn-primary" data-link="pro" href="#prijs">Aanmelden, €39 per maand</a>
         <a class="plain" href="gemeente/">of kijk eerst wat er in jouw gemeente speelt</a>
       </div>
-      <p class="note">Maandelijks opzegbaar. Prijs is exclusief btw.</p>
+      <p class="note">Maandelijks opzegbaar. Woon je zelf ergens en wil je weten wat de buren bouwen? <a href="#prijs">Kijk bij Buurt, €2,95 per maand</a>.</p>
     </div>
 
     <div class="visual" aria-label="Voorbeeld van de ochtendmail van Bossman, met de aanvragen op een kaartje van Breda">
@@ -203,20 +202,30 @@
 </section>
 
 <section id="prijs" style="background:var(--raised)">
-  <div class="wrap money">
-    <div>
-      <div class="amount">€39<small> per maand, excl. btw</small></div>
-      <p>Eén abonnement, geen pakketten om uit te kiezen.</p>
-    </div>
-    <div>
-      <ul>
-        <li>elke ochtend om 07:17 een mail</li>
-        <li>tot 5 gemeenten, één vakgebied of alles</li>
-        <li>Excel-bestand bij elke mail</li>
-        <li>opzeggen met één klik onderaan de mail</li>
-      </ul>
-      <a class="btn btn-primary" data-link="pro" href="#">Aanmelden</a>
-      <p class="meta" style="margin-top:12px">Betalen gaat via Stripe, met iDEAL of creditcard</p>
+  <div class="wrap">
+    <h2 style="margin-bottom:8px">Prijs</h2>
+    <p style="color:var(--ink-2);margin-bottom:32px">Maandelijks opzegbaar met één klik onderaan elke mail. Betalen via Stripe, met iDEAL of creditcard.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Pro, voor vakmensen</h3>
+        <div class="amount">€39<small> per maand, excl. btw</small></div>
+        <ul>
+          <li>elke ochtend om 07:17 een mail</li>
+          <li>tot 5 gemeenten, één vakgebied of alles</li>
+          <li>Excel-bestand bij elke mail</li>
+        </ul>
+        <a class="btn btn-primary" data-link="pro" href="#">Aanmelden voor Pro</a>
+      </div>
+      <div class="plan">
+        <h3>Buurt, voor bewoners</h3>
+        <div class="amount">€2,95<small> per maand, incl. btw</small></div>
+        <ul>
+          <li>alles rond jouw adres, binnen 500 meter tot 5 kilometer</li>
+          <li>alleen een mail als er iets nieuws is</li>
+          <li>met de bezwaartermijn erbij als iets is verleend</li>
+        </ul>
+        <a class="btn btn-secondary" data-link="buurt" href="#">Aanmelden voor Buurt</a>
+      </div>
     </div>
   </div>
 </section>
@@ -254,6 +263,7 @@
   // Vul hier je Stripe-links in (zie README, stap 5)
   const LINKS = {
     pro:    "https://buy.stripe.com/VUL_IN_PRO",
+    buurt:  "https://buy.stripe.com/VUL_IN_BUURT",
     portal: "https://billing.stripe.com/p/login/VUL_IN",
   };
   document.querySelectorAll("[data-link]").forEach(a => {
