@@ -44,6 +44,14 @@
   .why .big { font-size: 22px; line-height: 1.45; color: var(--ink); }
   .why p { color: var(--ink-2); }
 
+  .gains { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .gains ul { list-style: none; margin-top: 12px; }
+  .gains li { padding: 14px 0; border-top: 1px solid var(--line); color: var(--ink-2); }
+  .gains li strong { display: block; color: var(--ink); font-weight: 500; margin-bottom: 2px; }
+  .anatomy { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
+  .anatomy div { padding: 16px; border-left: 1px solid var(--line); }
+  .anatomy div:first-child { border-left: 0; }
+  .anatomy p { margin-top: 6px; font-size: 15px; }
   .day { max-width: 44rem; }
   .day h2 { margin-bottom: 24px; }
   .day dl { display: grid; grid-template-columns: 112px 1fr; }
@@ -73,7 +81,10 @@
   .me .sign { font-family: "Kalam", cursive; font-size: 24px; color: var(--blue); margin-top: 12px; }
 
   @media (max-width: 860px) {
-    .hero, .why, .fit, .plans { grid-template-columns: 1fr; gap: 32px; }
+    .hero, .why, .fit, .plans, .gains { grid-template-columns: 1fr; gap: 32px; }
+    .anatomy { grid-template-columns: 1fr; }
+    .anatomy div { border-left: 0; border-top: 1px solid var(--line); }
+    .anatomy div:first-child { border-top: 0; }
     .hero { padding: 24px 0 64px; }
     .visual { padding-left: 0; }
     .visual .sheet { width: 100%; margin: -40px 0 0 0; }
@@ -92,6 +103,7 @@
       Bossman
     </a>
     <div class="nav-links">
+      <a href="#wat">Wat je eraan hebt</a>
       <a href="#hoe">Hoe het werkt</a>
       <a href="#prijs">Prijs</a>
       <a href="gemeente/">Per gemeente</a>
@@ -165,6 +177,42 @@
     <div>
       <p>Ze staan allemaal op officielebekendmakingen.nl, in ambtelijke taal en zonder filter. Zelf bijhouden betekent elke dag door die hele lijst scrollen, en dan mis je nog de gemeente ernaast.</p>
       <p>Bossman leest ze voor je en houdt alleen over wat in jouw gemeenten valt en met jouw vak te maken heeft.</p>
+    </div>
+  </div>
+</section>
+
+<section id="wat">
+  <div class="wrap">
+    <h2 style="margin-bottom:12px">Wat je eraan hebt</h2>
+    <p class="lead" style="margin-bottom:40px">Een voorbeeld uit Breda. Op 9 december vroeg iemand aan de Vondelstraat een vergunning aan om een dakkapel aan de voorkant te verbreden. Een dakkapelbouwer met Bossman zou dat de volgende ochtend om <span class="time">07:17</span> in zijn mail hebben gehad. Zonder Bossman weet hij het alleen als hij zelf in het gemeenteblad zoekt.</p>
+
+    <div class="gains">
+      <div>
+        <h3>Als vakman</h3>
+        <ul>
+          <li><strong>Je weet wie gaat verbouwen.</strong> Een vergunningsaanvraag betekent dat er een plan ligt. Vaak moet er nog een vakman bij.</li>
+          <li><strong>Je ziet het als een van de eersten.</strong> De lijst komt de ochtend na de publicatie, niet pas als de steiger al staat.</li>
+          <li><strong>Je zoekt niet meer zelf.</strong> Geen gemeentebladen doorlezen. Je krijgt alleen jouw gemeenten en jouw vak.</li>
+          <li><strong>Je kunt er direct mee verder.</strong> Het Excel-bestand zet je zo in je eigen lijst of CRM.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Als bewoner</h3>
+        <ul>
+          <li><strong>Je weet wat de buren bouwen.</strong> Een dakopbouw, een uitbouw of een boom die gekapt wordt: je hoort het niet meer pas als het werk begint.</li>
+          <li><strong>Je ziet de bezwaartermijn op tijd.</strong> Na een verleende vergunning heb je meestal 6 weken om bezwaar te maken. Bossman zet erbij dat die termijn loopt.</li>
+          <li><strong>Je leest gewone taal.</strong> Geen ambtelijke bekendmaking, maar één zin over wat er gebeurt en in welke straat.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin:56px 0 16px">Wat er in elke regel van je mail staat</h3>
+    <div class="anatomy">
+      <div><span class="meta">wat</span><p>Dakkapel aan de voorkant verbreden</p></div>
+      <div><span class="meta">waar</span><p>Vondelstraat, Breda</p></div>
+      <div><span class="meta">status</span><p>Aangevraagd, verleend, ingetrokken of een wijziging in de procedure</p></div>
+      <div><span class="meta">vakgebied</span><p>Dakkapel, uitbouw, kozijnen, sloop, kap en meer</p></div>
+      <div><span class="meta">bron</span><p>Link naar de officiële bekendmaking</p></div>
     </div>
   </div>
 </section>
