@@ -1,0 +1,107 @@
+/* Bossman: gedeelde stijl voor de site en de gemeentepagina's.
+   Richting: wit papier, diep bosgroen en één licht limoen accent op de groene band.
+   Ontwerppasses volgens unslop (Damir Sokolovsky, @heydamir, CC BY 4.0). */
+
+:root {
+  --paper: #ffffff;
+  --card: #ffffff;
+  --raised: #f1f5f2;
+  --ink: #10211a;             /* bijna zwart, iets groen */
+  --ink-2: #4a5a52;
+  --ink-3: #66756d;
+  --line: rgba(16, 33, 26, 0.10);
+  --grid: rgba(16, 33, 26, 0.05);
+  --blue: #16382a;            /* bosgroen (naam van de variabele is gebleven) */
+  --blue-2: #1d4634;
+  --blue-ink: #b9cfc3;        /* tekst op groen */
+  --accent: #e8f0a8;          /* licht limoen, alleen op groen, met donkere tekst */
+  --accent-ink: #1f6b47;      /* nadruk als tekst op wit */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font: 400 16px/1.6 var(--sans); }
+a { color: inherit; }
+img, svg { display: block; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+
+/* Navigatie */
+.nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.logo { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; text-decoration: none; }
+.nav-links { display: flex; align-items: center; gap: 24px; font-size: 15px; }
+.nav-links a { color: var(--ink-2); text-decoration: none; transition: color 150ms var(--ease); }
+.nav-links a:hover { color: var(--ink); }
+.nav-links a.btn-primary, .nav-links a.btn-primary:hover { color: #fff; }
+
+/* Knoppen */
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 20px;
+  border-radius: 10px; font: 500 15px/1 var(--sans); text-decoration: none; border: 1px solid transparent;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease); }
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: #0f2a1f; }
+.btn-secondary { background: var(--card); color: var(--ink); border-color: var(--line); }
+.btn-secondary:hover { background: var(--raised); }
+.btn-small { height: 36px; padding: 0 16px; font-size: 14px; border-radius: 8px; }
+a:focus-visible, .btn:focus-visible, summary:focus-visible { outline: 2px solid var(--blue-2); outline-offset: 2px; }
+
+/* Typografie */
+h1 { font-size: 60px; line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; }
+h2 { font-size: 32px; line-height: 1.15; font-weight: 500; letter-spacing: -0.02em; }
+h3 { font-size: 17px; line-height: 1.4; font-weight: 500; }
+.lead { font-size: 19px; line-height: 1.55; color: var(--ink-2); max-width: 34rem; }
+.meta { font: 400 13px/1.5 var(--mono); color: var(--ink-3); }
+.time { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--accent-ink); }
+
+section { padding: 96px 0; border-top: 1px solid var(--line); }
+.section-head { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; margin-bottom: 48px; align-items: end; }
+.section-head p { color: var(--ink-2); max-width: 36rem; }
+
+/* Werkbon: de lijst van de ochtend */
+.sheet { background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(6, 24, 16, 0.22); overflow: hidden; }
+.sheet-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 20px;
+  border-bottom: 1px solid var(--line); }
+.sheet-rows { list-style: none; }
+.sheet-rows li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.45; }
+.sheet-rows li:last-child { border-bottom: 0; }
+.status { font: 400 12px/20px var(--mono); color: var(--ink-3); }
+.status.aangevraagd { color: var(--blue); font-weight: 500; }
+.status.aangevraagd::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #2f8a5c; margin: 0 6px 1px 0; }
+.sheet-rows .meta { margin-top: 2px; }
+.sheet-foot { display: flex; align-items: center; gap: 8px; padding: 12px 20px; background: var(--raised); font-size: 14px; color: var(--ink-2); }
+
+/* Kaart op ruitjespapier */
+.map { background-color: var(--card);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 16px 16px; border: 1px solid var(--line); border-radius: 16px; }
+
+/* Tabellen en lijsten */
+.table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.table th { text-align: left; font: 400 13px/1.5 var(--sans); color: var(--ink-3); padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.table td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table td.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+details { border-bottom: 1px solid var(--line); padding: 20px 0; }
+summary { cursor: pointer; list-style: none; font-weight: 500; display: flex; justify-content: space-between; gap: 16px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-family: var(--mono); color: var(--ink-3); }
+details[open] summary::after { content: "–"; }
+details p { margin-top: 12px; color: var(--ink-2); max-width: 44rem; }
+
+footer { border-top: 1px solid var(--line); padding: 32px 0 48px; display: flex; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px; font-size: 14px; color: var(--ink-3); }
+footer a { color: var(--ink-2); }
+
+@media (max-width: 860px) {
+  .wrap { padding: 0 20px; }
+  h1 { font-size: 40px; }
+  h2 { font-size: 28px; }
+  .nav-links a:not(.btn) { display: none; }
+  section { padding: 64px 0; }
+  .section-head { grid-template-columns: 1fr; gap: 16px; }
+}

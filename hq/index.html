@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bossman HQ</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  /* Bossman HQ. Donkere grafiet-ramp, één bouworanje accent; het dorp is het enige rijke element.
+     Ontwerp volgens unslop (Damir Sokolovsky, @heydamir, CC BY 4.0). */
+  :root {
+    --bg: #0f1a15; --deep: #0b1410; --card: #13211b; --raised: #1b2d25;
+    --t1: #ededed; --t2: #a1a1a6; --t3: #85858b; --line: rgba(237, 237, 237, 0.08);
+    --accent: #e8f0a8; --good: #4cc38a; --bad: #e5484d;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --sans: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--t1); font: 400 14px/1.5 var(--sans); min-height: 100vh; }
+  a { color: inherit; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .muted { color: var(--t3); }
+  .sub { color: var(--t2); }
+
+  .top { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+    border-bottom: 1px solid var(--line); background: var(--deep); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 15px; }
+  .brand .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
+  .top .meta { font: 400 12px/1 var(--mono); color: var(--t3); display: flex; gap: 16px; align-items: center; }
+  .top button { background: var(--raised); color: var(--t2); border: 1px solid var(--line); border-radius: 8px;
+    height: 32px; padding: 0 12px; font: 400 13px var(--sans); cursor: pointer; transition: color 150ms var(--ease); }
+  .top button:hover { color: var(--t1); }
+
+  main { max-width: 1520px; margin: 0 auto; padding: 24px; display: grid; gap: 16px;
+    grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  .card h2 { font-size: 14px; font-weight: 500; display: flex; justify-content: space-between; align-items: baseline; }
+  .pad { padding: 20px; }
+
+  .village { position: relative; height: 520px; overflow: hidden; border-radius: 14px; }
+  .village canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  .village canvas:active { cursor: grabbing; }
+  .village .title { position: absolute; left: 20px; top: 16px; }
+  .village .title h1 { font-size: 20px; font-weight: 500; }
+  .village .hint { position: absolute; right: 20px; bottom: 16px; font: 400 12px var(--mono); color: var(--t3); }
+  .label { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer;
+    background: rgba(15, 15, 16, 0.86); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px;
+    font: 500 12px/1.3 var(--sans); white-space: nowrap; transition: border-color 150ms var(--ease); }
+  .label small { display: block; font: 400 11px var(--mono); color: var(--t3); }
+  .label.active small { color: var(--accent); }
+  .label.sel { border-color: rgba(232, 240, 168, 0.6); }
+  .bubble { position: absolute; left: 20px; bottom: 16px; max-width: 420px; background: var(--raised);
+    border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: none; }
+  .bubble.show { display: block; }
+
+  .side { display: grid; gap: 16px; align-content: start; }
+  .goal .fig { font-size: 32px; font-weight: 500; line-height: 1; margin: 16px 0 4px; font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; background: var(--raised); border-radius: 4px; overflow: hidden; margin: 16px 0 8px; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+  .kpi { background: var(--card); padding: 16px 20px; }
+  .kpi .v { font-size: 28px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+  .kpi .l { font-size: 13px; color: var(--t2); }
+  .kpi .d { font: 400 12px var(--mono); margin-top: 4px; }
+
+  .wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 16px; }
+  .list { list-style: none; margin-top: 12px; }
+  .list li { display: grid; grid-template-columns: 48px 72px 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .list.two li { grid-template-columns: 72px 1fr; }
+  .tag { font: 400 12px var(--mono); color: var(--t3); }
+  .wait li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+  .wait .t { font-weight: 500; }
+  .wait p { color: var(--t2); font-size: 13px; margin-top: 2px; }
+  .wait a { flex: none; height: 32px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 8px;
+    background: var(--t1); color: var(--deep); text-decoration: none; font-weight: 500; font-size: 13px; }
+  .empty { color: var(--t3); padding: 12px 0; border-top: 1px solid var(--line); }
+  .rise li { display: grid; grid-template-columns: 120px 1fr 64px; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+  .rise .b { height: 6px; background: var(--raised); border-radius: 3px; overflow: hidden; }
+  .rise .b i { display: block; height: 100%; background: var(--t3); }
+  .rise li:first-child .b i { background: var(--accent); }
+
+  dialog { margin: auto; background: var(--card); color: var(--t1); border: 1px solid var(--line); border-radius: 14px; padding: 24px; width: min(440px, 92vw); }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+  dialog label { display: block; font-size: 13px; color: var(--t2); margin: 16px 0 6px; }
+  dialog input { width: 100%; height: 36px; background: var(--raised); color: var(--t1); border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: 400 13px var(--mono); }
+  dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+  dialog button { height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); color: var(--t1); font: 500 13px var(--sans); cursor: pointer; }
+  dialog button.primary { background: var(--t1); color: var(--deep); }
+  .banner { grid-column: 1 / -1; background: var(--raised); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; color: var(--t2); font-size: 13px; display: none; }
+
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .wide { grid-template-columns: 1fr; } .village { height: 400px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot" aria-hidden="true"></span>Bossman HQ</div>
+  <div class="meta"><span id="stamp">laden…</span><button id="cfg" type="button">Koppelen</button></div>
+</header>
+
+<main>
+  <div class="banner" id="banner"></div>
+
+  <section class="card village" aria-label="Het dorp van de crew">
+    <div class="title"><h1 id="day">Ochtendbriefing</h1><div class="sub" id="who">Opgesteld door Boss</div></div>
+    <div id="labels"></div>
+    <div class="bubble" id="bubble"></div>
+    <div class="hint">slepen om te draaien · scrollen om te zoomen</div>
+  </section>
+
+  <div class="side">
+    <section class="card pad goal">
+      <h2>Maanddoel <span class="mono muted" id="days"></span></h2>
+      <div class="fig" id="mrr">€0</div>
+      <div class="sub" id="target"></div>
+      <div class="bar"><i id="barfill" style="width:0"></i></div>
+      <div class="mono muted" id="pct"></div>
+    </section>
+    <section class="kpis" id="kpis"></section>
+  </div>
+
+  <div class="wide">
+    <section class="card pad">
+      <h2>Terwijl je sliep <span class="mono muted" id="slept-n"></span></h2>
+      <ul class="list" id="slept"></ul>
+    </section>
+    <section class="card pad">
+      <h2>Wacht op jou <span class="mono muted" id="wait-n"></span></h2>
+      <ul class="wait" id="wait"></ul>
+      <h2 style="margin-top:24px">Gepland</h2>
+      <ul class="list two" id="queued"></ul>
+    </section>
+    <section class="card pad">
+      <h2>Deze week <span class="mono muted">vs vorige week</span></h2>
+      <div style="display:flex;gap:24px;margin:12px 0 4px">
+        <div><div class="mono" style="font-size:20px" id="wk-total"></div><div class="muted">bekendmakingen</div></div>
+        <div><div class="mono" style="font-size:20px" id="wk-aanv"></div><div class="muted">nieuwe aanvragen</div></div>
+      </div>
+      <h2 style="margin-top:16px">Snelste stijgers</h2>
+      <ul class="list rise" id="rise"></ul>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <h2 style="font-size:16px;font-weight:500">HQ koppelen aan je repo</h2>
+  <p class="sub" style="margin-top:8px">De briefing staat in je privé-repo. Maak op GitHub een fine-grained token met alleen leesrechten op Contents van die repo. Het token blijft in deze browser.</p>
+  <label for="repo">Repository</label><input id="repo" placeholder="milan/bossman">
+  <label for="tok">Token</label><input id="tok" type="password" placeholder="github_pat_…">
+  <div class="row"><button type="button" id="cancel">Annuleren</button><button type="button" class="primary" id="save">Opslaan</button></div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+const DAGEN = ["zo", "ma", "di", "wo", "do", "vr", "za"];
+const MAANDEN = ["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
+const eur = n => "€" + Math.round(n).toLocaleString("nl-NL");
+
+async function loadBrief() {
+  if (window.BRIEF) return window.BRIEF;                       // ingebakken (voorbeeld)
+  const repo = store.get("bm_repo"), tok = store.get("bm_tok");
+  if (repo && tok) {
+    const r = await fetch(`https://api.github.com/repos/${repo}/contents/hq/brief.json`,
+      { headers: { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github.raw+json" } });
+    if (!r.ok) throw new Error(`GitHub gaf ${r.status}. Controleer repo en token.`);
+    return r.json();
+  }
+  const r = await fetch("brief.json", { cache: "no-store" });  // naast deze pagina, bijvoorbeeld lokaal
+  if (!r.ok) throw new Error("Nog niet gekoppeld. Klik rechtsboven op Koppelen.");
+  return r.json();
+}
+
+function render(b) {
+  const d = new Date(b.date + "T12:00:00");
+  $("day").textContent = `Ochtendbriefing ${DAGEN[d.getDay()]} ${d.getDate()} ${MAANDEN[d.getMonth()]}`;
+  const gen = new Date(b.generated_at);
+  $("stamp").textContent = `bijgewerkt ${gen.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}`;
+  $("who").textContent = `Opgesteld door Boss · ${b.slept.length} acties vannacht`;
+  $("mrr").textContent = eur(b.goal.mrr) + " per maand";
+  $("target").textContent = `Doel ${eur(b.goal.target)} per maand`;
+  $("barfill").style.width = b.goal.pct + "%";
+  $("pct").textContent = `${b.goal.pct}% van het doel`;
+  $("days").textContent = `nog ${b.goal.days_left} dagen`;
+  $("kpis").innerHTML = b.kpis.map(k => {
+    const delta = k.delta === undefined ? "" :
+      `<div class="d" style="color:${k.delta > 0 ? "var(--good)" : k.delta < 0 ? "var(--bad)" : "var(--t3)"}">${k.delta > 0 ? "+" : ""}${k.delta} sinds gisteren</div>`;
+    return `<div class="kpi"><div class="v">${Number(k.value).toLocaleString("nl-NL")}</div><div class="l">${k.label}</div>${delta}</div>`;
+  }).join("");
+  $("slept-n").textContent = b.slept.length;
+  $("slept").innerHTML = b.slept.map(e => `<li><span class="mono muted">${e.time}</span><span class="tag">${e.agent}</span><span>${esc(e.text)}</span></li>`).join("");
+  $("wait-n").textContent = b.waiting.length;
+  $("wait").innerHTML = b.waiting.length ? b.waiting.map(w => `<li><div><div class="t">${esc(w.title)}</div>${w.preview ? `<p>${esc(w.preview)}…</p>` : ""}</div>${w.url ? `<a href="${w.url}" target="_blank" rel="noopener">Bekijken</a>` : ""}</li>`).join("")
+    : `<li class="empty">Niets. De crew heeft alles zelf afgehandeld.</li>`;
+  $("queued").innerHTML = b.queued.map(q => `<li><span class="tag">${q.agent}</span><span>${esc(q.text)}</span></li>`).join("");
+  if (b.week) {
+    $("wk-total").textContent = `${b.week.total} (${b.week.prev_total})`;
+    $("wk-aanv").textContent = b.week.aanvragen;
+    const max = Math.max(1, ...b.week.rising.map(r => r[1]));
+    $("rise").innerHTML = b.week.rising.map(([t, now, prev]) =>
+      `<li><span>${esc(t)}</span><span class="b"><i style="width:${now / max * 100}%"></i></span><span class="mono muted" style="text-align:right">${now} (${prev})</span></li>`).join("");
+  }
+  buildVillage(b.crew);
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------- Het dorp: één gebouw per agent ---------- */
+const PLOTS = {
+  Boss:    { x: 0,  z: 0,  w: 3.2, d: 3.2, h: 3.6, roof: "tower", color: 0x3a3a3e },
+  Scout:   { x: -5, z: -3, w: 1.6, d: 1.6, h: 4.4, roof: "flat",  color: 0x45454a },
+  Atlas:   { x: 5,  z: -3, w: 3.0, d: 2.2, h: 2.2, roof: "gable", color: 0x4a4440 },
+  Scribe:  { x: -5, z: 3.5,w: 2.6, d: 2.0, h: 2.0, roof: "gable", color: 0x4a4440 },
+  Ledger:  { x: 6.5,z: 4.5,w: 2.4, d: 2.4, h: 2.6, roof: "flat",  color: 0x3f3f44 },
+  Courier: { x: -1, z: 7.2, w: 3.6, d: 1.8, h: 1.6, roof: "flat",  color: 0x45454a },
+};
+let scene, camera, renderer, labels = [], rotY = Math.PI / 4, zoom = 1, built = false;
+
+function buildVillage(crew) {
+  if (!window.THREE) return;
+  const host = document.querySelector(".village");
+  if (!built) {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+    renderer.shadowMap.enabled = true;
+    host.prepend(renderer.domElement);
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x13211b);
+    camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+    scene.add(new THREE.HemisphereLight(0xcfd6e6, 0x1a1712, 0.55));
+    const sun = new THREE.DirectionalLight(0xffd9b0, 0.9);
+    sun.position.set(-12, 18, 8); sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 });
+    scene.add(sun);
+    // grondplaat en straten
+    const ground = new THREE.Mesh(new THREE.BoxGeometry(20, 0.6, 18), new THREE.MeshStandardMaterial({ color: 0x2b2d29, roughness: 1 }));
+    ground.position.y = -0.3; ground.receiveShadow = true; scene.add(ground);
+    const road = new THREE.MeshStandardMaterial({ color: 0x232325, roughness: 1 });
+    const r1 = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.02, 18), road); r1.position.set(-2.6, 0.01, 0); r1.receiveShadow = true; scene.add(r1);
+    const r2 = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.02, 18), road); r2.position.set(2.6, 0.01, 0); r2.receiveShadow = true; scene.add(r2);
+    const r3 = new THREE.Mesh(new THREE.BoxGeometry(20, 0.02, 1.2), road); r3.position.set(0, 0.01, 2.4); r3.receiveShadow = true; scene.add(r3);
+    // bomen
+    const leaf = new THREE.MeshStandardMaterial({ color: 0x3d5240, roughness: 0.9 }), trunk = new THREE.MeshStandardMaterial({ color: 0x4a3b2c });
+    [[-8.5,-7],[-7.5,6.5],[8.5,-7],[8,7],[-1.5,-7.5],[1.8,-7],[-8.8,0.5],[8.8,0]].forEach(([x, z]) => {
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.5), trunk); t.position.set(x, 0.25, z); scene.add(t);
+      const c = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.4, 7), leaf); c.position.set(x, 1.1, z); c.castShadow = true; scene.add(c);
+    });
+    setupControls(renderer.domElement);
+    addEventListener("resize", resize);
+    built = true;
+  }
+  // gebouwen
+  const lbl = $("labels"); lbl.innerHTML = ""; labels = [];
+  crew.forEach(a => {
+    const p = PLOTS[a.name]; if (!p) return;
+    const g = new THREE.Group(); g.position.set(p.x, 0, p.z);
+    const wall = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.85 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(p.w, p.h, p.d), wall);
+    body.position.y = p.h / 2; body.castShadow = body.receiveShadow = true; g.add(body);
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0x2a2a2d, roughness: 0.7 });
+    if (p.roof === "gable") {
+      const roof = new THREE.Mesh(new THREE.CylinderGeometry(0.01, p.d * 0.62, p.w * 1.02, 4, 1), roofMat);
+      roof.rotation.z = Math.PI / 2; roof.rotation.x = Math.PI / 4; roof.scale.set(1, 1, 0.6);
+      roof.position.y = p.h + 0.35; roof.castShadow = true; g.add(roof);
+    } else if (p.roof === "tower") {
+      const t = new THREE.Mesh(new THREE.BoxGeometry(1, 1.6, 1), wall); t.position.y = p.h + 0.8; t.castShadow = true; g.add(t);
+      const spire = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.1, 4), roofMat); spire.rotation.y = Math.PI / 4; spire.position.y = p.h + 2.15; g.add(spire);
+    } else {
+      const ledge = new THREE.Mesh(new THREE.BoxGeometry(p.w + 0.12, 0.12, p.d + 0.12), roofMat); ledge.position.y = p.h + 0.06; g.add(ledge);
+    }
+    // ramen: verlicht als de agent vannacht gewerkt heeft
+    const on = a.status === "actief";
+    const winMat = new THREE.MeshStandardMaterial({ color: on ? 0xf1f6c4 : 0x2e2e31, emissive: on ? 0xd6e48a : 0x000000, emissiveIntensity: on ? 0.55 : 0 });
+    const rows = Math.max(1, Math.floor(p.h / 0.9)), cols = Math.max(1, Math.floor(p.w / 0.7));
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.36), winMat);
+      w.position.set(-p.w / 2 + (c + 0.5) * (p.w / cols), 0.55 + r * 0.85, p.d / 2 + 0.01); g.add(w);
+      const w2 = w.clone(); w2.rotation.y = Math.PI / 2; w2.position.set(p.w / 2 + 0.01, w.position.y, -p.d / 2 + (c + 0.5) * (p.d / cols)); if (c * (p.d / cols) < p.d) g.add(w2);
+    }
+    scene.add(g);
+    const el = document.createElement("div");
+    el.className = "label" + (on ? " active" : "");
+    el.innerHTML = `${a.name}<small>${on ? "aan het werk" : "rust"} · ${a.rol}</small>`;
+    el.onclick = () => select(el, a);
+    lbl.appendChild(el);
+    labels.push({ el, pos: new THREE.Vector3(p.x, p.h + (p.roof === "gable" ? 0.8 : 0.3), p.z) });
+  });
+  resize(); tick();
+}
+function select(el, a) {
+  labels.forEach(l => l.el.classList.remove("sel")); el.classList.add("sel");
+  const b = $("bubble"); b.classList.add("show");
+  b.innerHTML = `<strong>${a.name}</strong> <span class="muted">· ${a.taak}</span><div style="margin-top:6px">${a.last ? esc(a.last) : "Vannacht niets te doen."}</div>`;
+}
+function resize() {
+  const host = document.querySelector(".village"), w = host.clientWidth, h = host.clientHeight;
+  renderer.setSize(w, h, false);
+  const s = 8.5 / zoom, aspect = w / h;
+  Object.assign(camera, { left: -s * aspect, right: s * aspect, top: s, bottom: -s });
+  camera.updateProjectionMatrix();
+}
+function place() {
+  const r = 40;
+  camera.position.set(Math.sin(rotY) * r, r * 0.82, Math.cos(rotY) * r);
+  camera.lookAt(0, 1, 0.8);
+  renderer.render(scene, camera);
+  const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+  labels.forEach(({ el, pos }) => {
+    const v = pos.clone().project(camera);
+    el.style.left = ((v.x + 1) / 2 * w) + "px"; el.style.top = ((1 - v.y) / 2 * h) + "px";
+  });
+}
+let raf; function tick() { cancelAnimationFrame(raf); place(); }
+function setupControls(c) {
+  let down = false, x0 = 0;
+  c.addEventListener("pointerdown", e => { down = true; x0 = e.clientX; c.setPointerCapture(e.pointerId); });
+  c.addEventListener("pointermove", e => { if (!down) return; rotY -= (e.clientX - x0) * 0.008; x0 = e.clientX; place(); });
+  c.addEventListener("pointerup", () => { down = false; });
+  c.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.min(2.2, Math.max(0.7, zoom * (e.deltaY > 0 ? 0.92 : 1.08))); resize(); place(); }, { passive: false });
+}
+
+/* ---------- koppelen ---------- */
+$("cfg").onclick = () => { $("repo").value = store.get("bm_repo"); $("dlg").showModal(); };
+$("cancel").onclick = () => $("dlg").close();
+$("save").onclick = () => { store.set("bm_repo", $("repo").value.trim()); store.set("bm_tok", $("tok").value.trim()); $("dlg").close(); start(); };
+
+async function start() {
+  try { render(await loadBrief()); }
+  catch (e) { const b = $("banner"); b.style.display = "block"; b.textContent = e.message; $("stamp").textContent = "niet gekoppeld"; }
+}
+start();
+</script>
+</body>
+</html>
